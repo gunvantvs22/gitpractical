@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Repo Push Portal</title>
+    <style>
+      :root {
+        --bg: #f3efe6;
+        --panel: rgba(255, 250, 240, 0.92);
+        --ink: #1f2933;
+        --muted: #52606d;
+        --accent: #b44f2d;
+        --accent-dark: #8f351a;
+        --line: rgba(31, 41, 51, 0.12);
+        --ok: #1f7a4c;
+        --bad: #a61b1b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(180, 79, 45, 0.18), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(31, 122, 76, 0.18), transparent 24%),
+          linear-gradient(135deg, #f5e9d4, #efe7dc 48%, #e7edf0);
+        min-height: 100vh;
+      }
+
+      .shell {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent-dark);
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        line-height: 0.96;
+        margin: 0 0 12px;
+      }
+
+      .hero p {
+        max-width: 720px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 22px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 24px;
+        box-shadow: 0 20px 60px rgba(68, 78, 86, 0.08);
+        backdrop-filter: blur(12px);
+      }
+
+      .panel h2 {
+        margin: 0 0 18px;
+        font-size: 1.3rem;
+      }
+
+      form {
+        display: grid;
+        gap: 14px;
+      }
+
+      label {
+        display: grid;
+        gap: 7px;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      input,
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        font: inherit;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.88);
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.7);
+      }
+
+      .toggle input {
+        width: auto;
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 20px;
+        font: inherit;
+        background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .note,
+      .status,
+      .error {
+        border-radius: 16px;
+        padding: 14px 16px;
+        font-size: 0.95rem;
+      }
+
+      .note {
+        background: rgba(31, 41, 51, 0.05);
+        color: var(--muted);
+      }
+
+      .status {
+        background: rgba(31, 122, 76, 0.1);
+        color: var(--ok);
+        white-space: pre-wrap;
+      }
+
+      .error {
+        background: rgba(166, 27, 27, 0.1);
+        color: var(--bad);
+        white-space: pre-wrap;
+      }
+
+      ul {
+        padding-left: 18px;
+        color: var(--muted);
+      }
+
+      code,
+      pre {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      @media (max-width: 860px) {
+        .grid,
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="eyebrow">VPS Push Console</div>
+        <h1>Push a prepared repo bundle into a GitHub account.</h1>
+        <p>
+          This server hosts two source bundles right now. The app copies the selected source into a temporary workspace,
+          optionally generates synthetic git history, and then creates or updates a GitHub repository using the provided token.
+        </p>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <h2>Push Setup</h2>
+          <form method="post">
+            <label>
+              Source repo
+              <select name="source_repo">
+                {% for repo in repos %}
+                <option value="{{ repo.key }}" {% if form_data.source_repo == repo.key %}selected{% endif %}>
+                  {{ repo.label }} ({{ repo.path }})
+                </option>
+                {% endfor %}
+              </select>
+            </label>
+
+            <div class="row">
+              <label>
+                GitHub username
+                <input type="text" name="github_username" value="{{ form_data.github_username }}" required>
+              </label>
+              <label>
+                Target repo name
+                <input type="text" name="target_repo_name" value="{{ form_data.target_repo_name }}" required>
+              </label>
+            </div>
+
+            <label>
+              GitHub token
+              <input type="password" name="github_token" value="{{ form_data.github_token }}" required>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" name="private_repo" {% if form_data.private_repo %}checked{% endif %}>
+              Create as private repository
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" name="generate_history" {% if form_data.generate_history %}checked{% endif %}>
+              Generate git history before push
+            </label>
+
+            <div class="row">
+              <label>
+                History start date
+                <input type="date" name="start_date" value="{{ form_data.start_date }}">
+              </label>
+              <label>
+                History end date
+                <input type="date" name="end_date" value="{{ form_data.end_date }}">
+              </label>
+            </div>
+
+            <button type="submit">Run Push Flow</button>
+          </form>
+        </div>
+
+        <aside class="panel">
+          <h2>Behavior</h2>
+          <div class="note">
+            The token is used only for the current request. The source folders on the VPS are never modified directly.
+          </div>
+          <ul>
+            <li>`gitpractical` uses `/srv/gitpractical`.</li>
+            <li>`super300` uses `/srv/super300`.</li>
+            <li>Without history generation, the app creates one clean initial commit.</li>
+            <li>With history generation, the app runs `git_history_generator.py` with the selected dates.</li>
+            <li>The final GitHub push uses `push_to_github.py` with `--allow-existing`.</li>
+          </ul>
+
+          {% if error %}
+          <div class="error">{{ error }}</div>
+          {% endif %}
+
+          {% if result_log %}
+          <div class="status">{{ result_log }}</div>
+          {% endif %}
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>
